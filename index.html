@@ -1,0 +1,2278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LocalMart SaaS — Local Market E-commerce Platform</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== GLOBAL TOAST CONTAINER ==================== -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand Logo -->
+        <button type="button" onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition">
+            <i data-lucide="store" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <span class="font-extrabold text-lg tracking-tight text-slate-900">LocalMart</span>
+            <span class="text-xs font-semibold px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 ml-1">SaaS</span>
+          </div>
+        </button>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center gap-1">
+          <button type="button" onclick="navigateTo('home')" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/70 transition">Home</button>
+          <button type="button" onclick="scrollToSection('features-section')" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/70 transition">Services</button>
+          <button type="button" onclick="navigateTo('user', 'search')" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/70 transition">Explore Market</button>
+          <button type="button" onclick="scrollToSection('contact-section')" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/70 transition">Contact Us</button>
+        </nav>
+
+        <!-- Auth / Role Switcher Area -->
+        <div class="flex items-center gap-2" id="nav-auth-area"></div>
+
+        <!-- Mobile Menu Button -->
+        <button type="button" onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Toggle Menu">
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-2 shadow-lg">
+      <button type="button" onclick="navigateTo('home'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Home</button>
+      <button type="button" onclick="scrollToSection('features-section'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Services</button>
+      <button type="button" onclick="navigateTo('user', 'search'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Explore Market</button>
+      <button type="button" onclick="scrollToSection('contact-section'); toggleMobileMenu()" class="block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Contact Us</button>
+      <div id="mobile-auth-area" class="pt-2 border-t border-slate-100 flex flex-col gap-2"></div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main id="app-main" class="flex-1 w-full">
+    <div class="max-w-7xl mx-auto px-4 py-24 text-center">
+      <div class="inline-flex items-center gap-3 px-5 py-3 rounded-2xl bg-white shadow-sm border border-slate-200">
+        <div class="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+        <span class="text-sm font-medium text-slate-600">Loading LocalMart SaaS...</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center">
+          <i data-lucide="store" class="w-4 h-4"></i>
+        </div>
+        <span class="text-white font-bold">LocalMart SaaS</span>
+        <span class="text-xs text-slate-500">• Hyperlocal Commerce Platform</span>
+      </div>
+      <div class="flex items-center gap-4 text-xs">
+        <span id="db-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Initializing...
+        </span>
+        <span>&copy; 2026 LocalMart SaaS</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL OVERLAY ROOT ==================== -->
+  <div id="modal-root" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div id="modal-content" class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg max-h-[90vh] overflow-y-auto relative"></div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. STATE & CONFIGURATION
+    // =========================================================================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'localmart-saas-v2';
+
+    let db = null;
+    let auth = null;
+    let useFirebase = false;
+
+    // Chart.js instances
+    let pinChartInstance = null;
+    let visitChartInstance = null;
+
+    const CATEGORIES = [
+      'Electronics',
+      'Groceries',
+      'Clothing',
+      'Hardware',
+      'Pharmacy',
+      'Home & Kitchen',
+      'Books & Stationery',
+      'Footwear',
+      'Other'
+    ];
+
+    // Inline SVG Icons for dynamically rendered cards/rows (keeps typing smooth without re-scanning DOM)
+    const SVG = {
+      store: `<svg class="w-3.5 h-3.5 text-indigo-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>`,
+      mapPin: `<svg class="w-3 h-3 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`,
+      phone: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
+      message: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>`,
+      calendar: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>`,
+      pencil: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg>`,
+      trash: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>`,
+      searchX: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13.5 8.5-5 5"/><path d="m8.5 8.5 5 5"/><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`
+    };
+
+    const state = {
+      view: 'home', // 'home' | 'user' | 'vendor' | 'admin'
+      userTab: 'search', // 'search' | 'activity'
+      vendorTab: 'shop', // 'shop' | 'products' | 'queries' | 'visits'
+      adminTab: 'analytics', // 'analytics' | 'users' | 'shops' | 'tracking' | 'contacts' | 'settings'
+      signInRole: 'member', // 'member' | 'superadmin'
+
+      session: null,
+
+      // Isolated Filter States (never replace inputs on keystrokes)
+      marketFilter: {
+        keyword: '',
+        pincode: '',
+        city: '',
+        shopArea: '',
+        category: 'All',
+        minPrice: '',
+        maxPrice: ''
+      },
+      vendorProductSearch: '',
+      adminUserSearch: '',
+      adminUserRoleFilter: 'all',
+      adminShopSearch: '',
+
+      // Backend Superadmin record (editable in Settings)
+      superadmin: {
+        email: 'admin@gmail.com',
+        password: 'admin123#',
+        name: 'Super Administrator'
+      },
+      users: [],
+      shops: [],
+      products: [],
+      queries: [],
+      visits: [],
+      contacts: []
+    };
+
+    // =========================================================================
+    // 2. PRE-SEEDED REALISTIC LOCAL MARKET DATA
+    // =========================================================================
+    function getSeedData() {
+      const now = new Date().toISOString();
+      return {
+        superadmin: {
+          email: 'admin@gmail.com',
+          password: 'admin123#',
+          name: 'Super Administrator',
+          seeded: true,
+          updatedAt: now
+        },
+        users: [
+          {
+            id: 'usr_vendor_1',
+            name: 'Rajesh Sharma',
+            email: 'rajesh.vendor@localmart.in',
+            password: 'user123',
+            phone: '9826101122',
+            city: 'Jabalpur',
+            pincode: '482001',
+            isUser: true,
+            isVendor: true,
+            createdAt: now
+          },
+          {
+            id: 'usr_vendor_2',
+            name: 'Meena Verma',
+            email: 'meena.mart@localmart.in',
+            password: 'user123',
+            phone: '9826203344',
+            city: 'Bhopal',
+            pincode: '462001',
+            isUser: true,
+            isVendor: true,
+            createdAt: now
+          },
+          {
+            id: 'usr_vendor_3',
+            name: 'Vikram Patel',
+            email: 'vikram.tech@localmart.in',
+            password: 'user123',
+            phone: '9893112233',
+            city: 'Indore',
+            pincode: '452001',
+            isUser: false,
+            isVendor: true,
+            createdAt: now
+          },
+          {
+            id: 'usr_shopper_1',
+            name: 'Ananya Tiwari',
+            email: 'ananya@localmart.in',
+            password: 'user123',
+            phone: '9425112299',
+            city: 'Jabalpur',
+            pincode: '482001',
+            isUser: true,
+            isVendor: false,
+            createdAt: now
+          }
+        ],
+        shops: [
+          {
+            id: 'shop_1',
+            vendorId: 'usr_vendor_1',
+            vendorName: 'Rajesh Sharma',
+            name: 'Sharma Electronics & Appliances',
+            category: 'Electronics',
+            address: '14 Civic Centre Market, Marhatal',
+            city: 'Jabalpur',
+            pincode: '482001',
+            phone: '9826101122',
+            hours: '10:00 AM - 9:00 PM',
+            description: 'Authorized dealer for smart TVs, ceiling fans, LED lighting, and home appliances.',
+            createdAt: now
+          },
+          {
+            id: 'shop_2',
+            vendorId: 'usr_vendor_2',
+            vendorName: 'Meena Verma',
+            name: 'Verma Fresh Organic Mart',
+            category: 'Groceries',
+            address: '22 New Market Main Road, TT Nagar',
+            city: 'Bhopal',
+            pincode: '462001',
+            phone: '9826203344',
+            hours: '8:00 AM - 10:00 PM',
+            description: 'Farm-fresh grains, cold-pressed oils, organic pulses, and daily household essentials.',
+            createdAt: now
+          },
+          {
+            id: 'shop_3',
+            vendorId: 'usr_vendor_3',
+            vendorName: 'Vikram Patel',
+            name: 'Patel Mobile & Audio Hub',
+            category: 'Electronics',
+            address: '78 Rajwada Square, MG Road',
+            city: 'Indore',
+            pincode: '452001',
+            phone: '9893112233',
+            hours: '10:30 AM - 9:30 PM',
+            description: 'Smartphones, wireless earbuds, fast chargers, and same-day mobile accessories.',
+            createdAt: now
+          }
+        ],
+        products: [
+          {
+            id: 'prod_1',
+            shopId: 'shop_1',
+            vendorId: 'usr_vendor_1',
+            shopName: 'Sharma Electronics & Appliances',
+            name: 'BLDC Energy Saving Ceiling Fan 1200mm',
+            category: 'Electronics',
+            price: 2899,
+            stock: 14,
+            city: 'Jabalpur',
+            pincode: '482001',
+            description: 'Remote-controlled silent BLDC fan with 3-year local warranty.',
+            createdAt: now
+          },
+          {
+            id: 'prod_2',
+            shopId: 'shop_1',
+            vendorId: 'usr_vendor_1',
+            shopName: 'Sharma Electronics & Appliances',
+            name: 'Smart 43-inch 4K LED TV',
+            category: 'Electronics',
+            price: 24500,
+            stock: 5,
+            city: 'Jabalpur',
+            pincode: '482001',
+            description: 'Ultra HD display with Dolby Audio and wall-mount installation included.',
+            createdAt: now
+          },
+          {
+            id: 'prod_3',
+            shopId: 'shop_2',
+            vendorId: 'usr_vendor_2',
+            shopName: 'Verma Fresh Organic Mart',
+            name: 'Sharbati MP Wheat Atta (10 Kg)',
+            category: 'Groceries',
+            price: 480,
+            stock: 40,
+            city: 'Bhopal',
+            pincode: '462001',
+            description: 'Stone-ground freshly milled Sehore Sharbati wheat flour.',
+            createdAt: now
+          },
+          {
+            id: 'prod_4',
+            shopId: 'shop_2',
+            vendorId: 'usr_vendor_2',
+            shopName: 'Verma Fresh Organic Mart',
+            name: 'Cold-Pressed Mustard Oil (1 Litre)',
+            category: 'Groceries',
+            price: 215,
+            stock: 28,
+            city: 'Bhopal',
+            pincode: '462001',
+            description: 'Pure wood-pressed Kachi Ghani mustard oil with zero preservatives.',
+            createdAt: now
+          },
+          {
+            id: 'prod_5',
+            shopId: 'shop_3',
+            vendorId: 'usr_vendor_3',
+            shopName: 'Patel Mobile & Audio Hub',
+            name: 'ANC Wireless Earbuds Pro',
+            category: 'Electronics',
+            price: 1799,
+            stock: 22,
+            city: 'Indore',
+            pincode: '452001',
+            description: 'Active noise cancellation, 40-hour battery life, Type-C fast charge.',
+            createdAt: now
+          },
+          {
+            id: 'prod_6',
+            shopId: 'shop_3',
+            vendorId: 'usr_vendor_3',
+            shopName: 'Patel Mobile & Audio Hub',
+            name: '65W GaN Fast Charger Adapter',
+            category: 'Electronics',
+            price: 1299,
+            stock: 19,
+            city: 'Indore',
+            pincode: '452001',
+            description: 'Dual-port compact charger compatible with phones and laptops.',
+            createdAt: now
+          }
+        ],
+        queries: [
+          {
+            id: 'qry_1',
+            productId: 'prod_1',
+            productName: 'BLDC Energy Saving Ceiling Fan 1200mm',
+            shopId: 'shop_1',
+            shopName: 'Sharma Electronics & Appliances',
+            vendorId: 'usr_vendor_1',
+            userId: 'usr_shopper_1',
+            userName: 'Ananya Tiwari',
+            userPhone: '9425112299',
+            message: 'Is the matte brown color available in stock today?',
+            reply: 'Yes! We have 4 pieces in matte brown ready for demo at our Civic Centre store.',
+            status: 'Replied',
+            createdAt: now
+          }
+        ],
+        visits: [
+          {
+            id: 'vis_1',
+            productId: 'prod_2',
+            productName: 'Smart 43-inch 4K LED TV',
+            shopId: 'shop_1',
+            shopName: 'Sharma Electronics & Appliances',
+            vendorId: 'usr_vendor_1',
+            userId: 'usr_shopper_1',
+            userName: 'Ananya Tiwari',
+            userPhone: '9425112299',
+            visitDate: new Date(Date.now() + 86400000).toISOString().split('T')[0],
+            visitTime: '05:00 PM',
+            note: 'Would like to check picture quality before purchasing.',
+            status: 'Approved',
+            vendorNote: 'Demo unit is ready. Please ask for Rajesh at the counter.',
+            createdAt: now
+          }
+        ],
+        contacts: [
+          {
+            id: 'cnt_1',
+            name: 'Suresh Dubey',
+            email: 'suresh.hardware@example.com',
+            subject: 'Bulk Vendor Onboarding',
+            message: 'We have 5 hardware shops in Jabalpur and want to register all of them on LocalMart.',
+            createdAt: now
+          }
+        ]
+      };
+    }
+
+    // =========================================================================
+    // 3. DATABASE LAYER (FIRESTORE WITH IN-MEMORY FALLBACK)
+    // =========================================================================
+    function colRef(name) {
+      return collection(db, 'artifacts', appId, 'public', 'data', name);
+    }
+
+    function docRef(colName, id) {
+      return doc(db, 'artifacts', appId, 'public', 'data', colName, id);
+    }
+
+    function setDbStatus(text, isCloud) {
+      const badge = document.getElementById('db-status-badge');
+      if (!badge) return;
+      badge.innerHTML = `<span class="w-2 h-2 rounded-full ${isCloud ? 'bg-emerald-400' : 'bg-amber-400'}"></span> ${escapeHtml(text)}`;
+    }
+
+    async function initDatabase() {
+      const seed = getSeedData();
+
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const config = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+          const app = initializeApp(config);
+          auth = getAuth(app);
+          db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+
+          useFirebase = true;
+          setDbStatus('Cloud Firestore Connected', true);
+
+          // Check if seeded
+          const configSnap = await getDocs(colRef('app_config'));
+          if (configSnap.empty) {
+            await setDoc(docRef('app_config', 'superadmin'), seed.superadmin);
+            for (const u of seed.users) await setDoc(docRef('users', u.id), u);
+            for (const s of seed.shops) await setDoc(docRef('shops', s.id), s);
+            for (const p of seed.products) await setDoc(docRef('products', p.id), p);
+            for (const q of seed.queries) await setDoc(docRef('queries', q.id), q);
+            for (const v of seed.visits) await setDoc(docRef('visits', v.id), v);
+            for (const c of seed.contacts) await setDoc(docRef('contacts', c.id), c);
+          }
+
+          // Subscribe to collections using non-destructive live sync
+          onSnapshot(colRef('app_config'), (snap) => {
+            snap.forEach((d) => {
+              if (d.id === 'superadmin') state.superadmin = { ...state.superadmin, ...d.data() };
+            });
+            syncLiveDataToActiveView();
+          });
+
+          const mapCol = (colName, stateKey) => {
+            onSnapshot(colRef(colName), (snap) => {
+              state[stateKey] = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+              syncLiveDataToActiveView();
+            });
+          };
+
+          mapCol('users', 'users');
+          mapCol('shops', 'shops');
+          mapCol('products', 'products');
+          mapCol('queries', 'queries');
+          mapCol('visits', 'visits');
+          mapCol('contacts', 'contacts');
+
+          renderNavbar();
+          renderFullView();
+          return;
+        }
+      } catch (err) {
+        console.warn('Firestore unavailable, switching to local memory mode:', err);
+      }
+
+      // Fallback to local in-memory mode
+      useFirebase = false;
+      state.superadmin = { ...seed.superadmin };
+      state.users = [...seed.users];
+      state.shops = [...seed.shops];
+      state.products = [...seed.products];
+      state.queries = [...seed.queries];
+      state.visits = [...seed.visits];
+      state.contacts = [...seed.contacts];
+      setDbStatus('Local Mode Active', false);
+
+      renderNavbar();
+      renderFullView();
+    }
+
+    async function dbSetDoc(colName, id, data) {
+      if (useFirebase) {
+        await setDoc(docRef(colName, id), data);
+      } else {
+        if (colName === 'app_config' && id === 'superadmin') {
+          state.superadmin = { ...state.superadmin, ...data };
+        } else {
+          const idx = state[colName].findIndex((item) => item.id === id);
+          if (idx >= 0) state[colName][idx] = { id, ...data };
+          else state[colName].unshift({ id, ...data });
+        }
+        syncLiveDataToActiveView();
+      }
+    }
+
+    async function dbUpdateDoc(colName, id, patch) {
+      if (useFirebase) {
+        await updateDoc(docRef(colName, id), patch);
+      } else {
+        if (colName === 'app_config' && id === 'superadmin') {
+          state.superadmin = { ...state.superadmin, ...patch };
+        } else {
+          const item = state[colName].find((x) => x.id === id);
+          if (item) Object.assign(item, patch);
+        }
+        syncLiveDataToActiveView();
+      }
+    }
+
+    async function dbDeleteDoc(colName, id) {
+      if (useFirebase) {
+        await deleteDoc(docRef(colName, id));
+      } else {
+        state[colName] = state[colName].filter((x) => x.id !== id);
+        syncLiveDataToActiveView();
+      }
+    }
+
+    // =========================================================================
+    // 4. UTILITIES, TOASTS & MODALS
+    // =========================================================================
+    function uid(prefix) {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatCurrency(val) {
+      const n = Number(val) || 0;
+      return '₹' + n.toLocaleString('en-IN');
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '—';
+      try {
+        return new Date(iso).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      } catch {
+        return iso;
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const styles = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-500',
+        info: 'bg-slate-900 text-white border-slate-700'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-sm font-medium flex items-center justify-between gap-3 transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function openModal(html) {
+      const root = document.getElementById('modal-root');
+      const content = document.getElementById('modal-content');
+      if (!root || !content) return;
+      content.innerHTML = html;
+      root.classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    window.closeModal = function () {
+      const root = document.getElementById('modal-root');
+      if (root) root.classList.add('hidden');
+    };
+
+    document.getElementById('modal-root')?.addEventListener('click', (e) => {
+      if (e.target.id === 'modal-root') window.closeModal();
+    });
+
+    window.toggleMobileMenu = function () {
+      document.getElementById('mobile-menu')?.classList.toggle('hidden');
+    };
+
+    window.scrollToSection = function (sectionId) {
+      if (state.view !== 'home') {
+        state.view = 'home';
+        renderFullView();
+        setTimeout(() => {
+          document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+        }, 80);
+      } else {
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+      }
+    };
+
+    window.navigateTo = function (view, subTab = null) {
+      if (view === 'vendor') {
+        if (!state.session || (!state.session.isVendor && state.session.role !== 'superadmin')) {
+          showToast('Please sign in with a Vendor account to access the Vendor Portal.', 'info');
+          window.openAuthModal('signin');
+          return;
+        }
+        if (subTab) state.vendorTab = subTab;
+      } else if (view === 'admin') {
+        if (!state.session || state.session.role !== 'superadmin') {
+          showToast('Superadmin access required.', 'error');
+          window.openAuthModal('signin');
+          return;
+        }
+        if (subTab) state.adminTab = subTab;
+      } else if (view === 'user') {
+        if (subTab) state.userTab = subTab;
+      }
+
+      state.view = view;
+      renderNavbar();
+      renderFullView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // =========================================================================
+    // 5. AUTHENTICATION & DUAL-ROLE MANAGEMENT
+    // =========================================================================
+    window.openAuthModal = function (mode = 'signin') {
+      if (mode === 'signin') {
+        state.signInRole = 'member';
+        openModal(`
+          <div class="p-6 sm:p-8">
+            <div class="flex items-center justify-between mb-6">
+              <div>
+                <h2 class="text-2xl font-bold text-slate-900">Welcome Back</h2>
+                <p class="text-sm text-slate-500 mt-0.5">Sign in to your LocalMart account</p>
+              </div>
+              <button type="button" onclick="closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <!-- Role Selector (Never auto-fills email or password) -->
+            <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-5">
+              <button type="button" id="signin-tab-member" onclick="selectSignInRole('member')" class="py-2 px-3 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-sm transition">Shopper / Vendor</button>
+              <button type="button" id="signin-tab-admin" onclick="selectSignInRole('superadmin')" class="py-2 px-3 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Superadmin</button>
+            </div>
+
+            <form onsubmit="handleSignIn(event)" autocomplete="off" class="space-y-4">
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Email / Username</label>
+                <input id="signin-email" type="email" required value="" autocomplete="off" placeholder="Enter your email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm" />
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="block text-sm font-medium text-slate-700">Password</label>
+                  <button type="button" onclick="openAuthModal('forgot')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700">Forgot Password?</button>
+                </div>
+                <input id="signin-password" type="password" required value="" autocomplete="new-password" placeholder="Enter your password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm" />
+              </div>
+              <button id="signin-submit-btn" type="submit" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">Sign In</button>
+            </form>
+
+            <p class="text-center text-sm text-slate-500 mt-5">
+              Don't have an account?
+              <button type="button" onclick="openAuthModal('signup')" class="font-semibold text-indigo-600 hover:text-indigo-700">Sign Up</button>
+            </p>
+          </div>
+        `);
+      } else if (mode === 'signup') {
+        openModal(`
+          <div class="p-6 sm:p-8">
+            <div class="flex items-center justify-between mb-5">
+              <div>
+                <h2 class="text-2xl font-bold text-slate-900">Create Account</h2>
+                <p class="text-sm text-slate-500 mt-0.5">Join as a Shopper, Vendor, or Both</p>
+              </div>
+              <button type="button" onclick="closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <form onsubmit="handleSignUp(event)" autocomplete="off" class="space-y-4">
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1.5">Account Type</label>
+                <div class="grid grid-cols-3 gap-2">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="accountType" value="user" class="peer sr-only" checked />
+                    <div class="p-2.5 rounded-xl border border-slate-200 text-center peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-700 transition">
+                      <div class="text-xs font-bold">User</div>
+                      <div class="text-[11px] text-slate-500">Shopper</div>
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="accountType" value="vendor" class="peer sr-only" />
+                    <div class="p-2.5 rounded-xl border border-slate-200 text-center peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-700 transition">
+                      <div class="text-xs font-bold">Vendor</div>
+                      <div class="text-[11px] text-slate-500">Shop Owner</div>
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="accountType" value="both" class="peer sr-only" />
+                    <div class="p-2.5 rounded-xl border border-slate-200 text-center peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-700 transition">
+                      <div class="text-xs font-bold">Both</div>
+                      <div class="text-[11px] text-slate-500">User &amp; Vendor</div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Full Name</label>
+                  <input id="signup-name" type="text" required placeholder="Enter your full name" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Phone Number</label>
+                  <input id="signup-phone" type="tel" required placeholder="Enter your phone number" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Email Address</label>
+                  <input id="signup-email" type="email" required placeholder="Enter your email" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Password</label>
+                  <input id="signup-password" type="password" required minlength="4" placeholder="Create a password" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">City / Location</label>
+                  <input id="signup-city" type="text" required placeholder="Enter your city" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">Pin Code</label>
+                  <input id="signup-pincode" type="text" required pattern="[0-9]{6}" placeholder="6-digit pin code" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
+                </div>
+              </div>
+
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">Create Account</button>
+            </form>
+
+            <p class="text-center text-sm text-slate-500 mt-4">
+              Already registered?
+              <button type="button" onclick="openAuthModal('signin')" class="font-semibold text-indigo-600 hover:text-indigo-700">Sign In</button>
+            </p>
+          </div>
+        `);
+      } else if (mode === 'forgot') {
+        openModal(`
+          <div class="p-6 sm:p-8">
+            <div class="flex items-center justify-between mb-5">
+              <div>
+                <h2 class="text-2xl font-bold text-slate-900">Reset Password</h2>
+                <p class="text-sm text-slate-500 mt-0.5">Verify your registered email to set a new password</p>
+              </div>
+              <button type="button" onclick="closeModal()" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <form onsubmit="handleForgotPassword(event)" autocomplete="off" class="space-y-4">
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Registered Email</label>
+                <input id="forgot-email" type="email" required placeholder="Enter your email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">New Password</label>
+                <input id="forgot-newpass" type="password" required minlength="4" placeholder="Enter your new password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Confirm New Password</label>
+                <input id="forgot-confirmpass" type="password" required minlength="4" placeholder="Confirm your new password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
+              </div>
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">Update Password</button>
+            </form>
+
+            <p class="text-center text-sm text-slate-500 mt-4">
+              Remembered your password?
+              <button type="button" onclick="openAuthModal('signin')" class="font-semibold text-indigo-600 hover:text-indigo-700">Back to Sign In</button>
+            </p>
+          </div>
+        `);
+      }
+    };
+
+    // Explicitly clears inputs when switching between Shopper/Vendor and Superadmin tabs
+    window.selectSignInRole = function (role) {
+      state.signInRole = role;
+      const memberTab = document.getElementById('signin-tab-member');
+      const adminTab = document.getElementById('signin-tab-admin');
+      const emailInput = document.getElementById('signin-email');
+      const passInput = document.getElementById('signin-password');
+      const submitBtn = document.getElementById('signin-submit-btn');
+
+      if (emailInput) emailInput.value = '';
+      if (passInput) passInput.value = '';
+
+      if (role === 'superadmin') {
+        if (adminTab) adminTab.className = 'py-2 px-3 rounded-lg text-xs font-semibold bg-slate-900 text-white shadow-sm transition';
+        if (memberTab) memberTab.className = 'py-2 px-3 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+        if (submitBtn) submitBtn.textContent = 'Sign In as Superadmin';
+      } else {
+        if (memberTab) memberTab.className = 'py-2 px-3 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-sm transition';
+        if (adminTab) adminTab.className = 'py-2 px-3 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+        if (submitBtn) submitBtn.textContent = 'Sign In';
+      }
+    };
+
+    window.handleSignIn = function (e) {
+      e.preventDefault();
+      const email = document.getElementById('signin-email').value.trim().toLowerCase();
+      const password = document.getElementById('signin-password').value;
+
+      // Check Superadmin credentials
+      if (email === state.superadmin.email.toLowerCase() && password === state.superadmin.password) {
+        state.session = {
+          id: 'superadmin',
+          name: state.superadmin.name || 'Super Administrator',
+          email: state.superadmin.email,
+          role: 'superadmin',
+          isUser: true,
+          isVendor: false
+        };
+        window.closeModal();
+        showToast('Signed in as Superadmin.', 'success');
+        window.navigateTo('admin', 'analytics');
+        return;
+      }
+
+      if (state.signInRole === 'superadmin') {
+        showToast('Invalid Superadmin email or password.', 'error');
+        return;
+      }
+
+      const user = state.users.find((u) => u.email.toLowerCase() === email && u.password === password);
+      if (!user) {
+        showToast('Invalid email or password. Please try again.', 'error');
+        return;
+      }
+
+      state.session = { ...user, role: 'member' };
+      window.closeModal();
+      showToast(`Welcome back, ${user.name}!`, 'success');
+      if (user.isVendor && !user.isUser) {
+        window.navigateTo('vendor', 'shop');
+      } else {
+        window.navigateTo('user', 'search');
+      }
+    };
+
+    window.handleSignUp = async function (e) {
+      e.preventDefault();
+      const type = document.querySelector('input[name="accountType"]:checked')?.value || 'user';
+      const name = document.getElementById('signup-name').value.trim();
+      const phone = document.getElementById('signup-phone').value.trim();
+      const email = document.getElementById('signup-email').value.trim().toLowerCase();
+      const password = document.getElementById('signup-password').value;
+      const city = document.getElementById('signup-city').value.trim();
+      const pincode = document.getElementById('signup-pincode').value.trim();
+
+      if (email === state.superadmin.email.toLowerCase() || state.users.some((u) => u.email.toLowerCase() === email)) {
+        showToast('An account with this email already exists.', 'error');
+        return;
+      }
+
+      const newUser = {
+        id: uid('usr'),
+        name,
+        email,
+        password,
+        phone,
+        city,
+        pincode,
+        isUser: type === 'user' || type === 'both',
+        isVendor: type === 'vendor' || type === 'both',
+        createdAt: new Date().toISOString()
+      };
+
+      await dbSetDoc('users', newUser.id, newUser);
+      state.session = { ...newUser, role: 'member' };
+      window.closeModal();
+      showToast('Account created successfully!', 'success');
+
+      if (newUser.isVendor) {
+        window.navigateTo('vendor', 'shop');
+      } else {
+        window.navigateTo('user', 'search');
+      }
+    };
+
+    window.handleForgotPassword = async function (e) {
+      e.preventDefault();
+      const email = document.getElementById('forgot-email').value.trim().toLowerCase();
+      const newPass = document.getElementById('forgot-newpass').value;
+      const confirmPass = document.getElementById('forgot-confirmpass').value;
+
+      if (newPass !== confirmPass) {
+        showToast('Passwords do not match.', 'error');
+        return;
+      }
+
+      if (email === state.superadmin.email.toLowerCase()) {
+        await dbUpdateDoc('app_config', 'superadmin', { password: newPass, updatedAt: new Date().toISOString() });
+        showToast('Superadmin password updated! Please sign in.', 'success');
+        window.openAuthModal('signin');
+        return;
+      }
+
+      const user = state.users.find((u) => u.email.toLowerCase() === email);
+      if (!user) {
+        showToast('No account found with that email address.', 'error');
+        return;
+      }
+
+      await dbUpdateDoc('users', user.id, { password: newPass });
+      showToast('Password reset successfully! You can now sign in.', 'success');
+      window.openAuthModal('signin');
+    };
+
+    window.handleSignOut = function () {
+      state.session = null;
+      showToast('You have been signed out.', 'info');
+      window.navigateTo('home');
+    };
+
+    window.enableDualRole = async function (targetRole) {
+      if (!state.session || state.session.role === 'superadmin') return;
+      const patch = targetRole === 'vendor' ? { isVendor: true } : { isUser: true };
+      await dbUpdateDoc('users', state.session.id, patch);
+      state.session = { ...state.session, ...patch };
+      showToast(targetRole === 'vendor' ? 'Vendor mode activated! You can now register your shop.' : 'Shopper mode activated!', 'success');
+      window.navigateTo(targetRole === 'vendor' ? 'vendor' : 'user');
+    };
+
+    // =========================================================================
+    // 6. NAVBAR RENDERING
+    // =========================================================================
+    function renderNavbar() {
+      const desktopArea = document.getElementById('nav-auth-area');
+      const mobileArea = document.getElementById('mobile-auth-area');
+      if (!desktopArea || !mobileArea) return;
+
+      if (!state.session) {
+        desktopArea.innerHTML = `
+          <button type="button" onclick="openAuthModal('signin')" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Sign In</button>
+          <button type="button" onclick="openAuthModal('signup')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">Get Started</button>
+        `;
+        mobileArea.innerHTML = `
+          <button type="button" onclick="openAuthModal('signin'); toggleMobileMenu()" class="w-full py-2.5 rounded-xl text-sm font-semibold border border-slate-200 text-slate-700">Sign In</button>
+          <button type="button" onclick="openAuthModal('signup'); toggleMobileMenu()" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white">Get Started</button>
+        `;
+        return;
+      }
+
+      if (state.session.role === 'superadmin') {
+        desktopArea.innerHTML = `
+          <button type="button" onclick="navigateTo('admin', 'analytics')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 transition">Superadmin Panel</button>
+          <button type="button" onclick="handleSignOut()" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">Sign Out</button>
+        `;
+        mobileArea.innerHTML = `
+          <button type="button" onclick="navigateTo('admin', 'analytics'); toggleMobileMenu()" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-slate-900 text-white">Superadmin Panel</button>
+          <button type="button" onclick="handleSignOut(); toggleMobileMenu()" class="w-full py-2.5 rounded-xl text-sm font-semibold text-rose-600 bg-rose-50">Sign Out</button>
+        `;
+        return;
+      }
+
+      const vendorBtn = state.session.isVendor
+        ? `<button type="button" onclick="navigateTo('vendor', 'shop')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${state.view === 'vendor' ? 'bg-indigo-600 text-white' : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100'} transition">Vendor Panel</button>`
+        : `<button type="button" onclick="enableDualRole('vendor')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100 transition">+ Become Vendor</button>`;
+
+      const shopperBtn = state.session.isUser
+        ? `<button type="button" onclick="navigateTo('user', 'search')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${state.view === 'user' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'} transition">Marketplace</button>`
+        : `<button type="button" onclick="enableDualRole('user')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition">+ Shopper Mode</button>`;
+
+      desktopArea.innerHTML = `
+        <div class="hidden sm:flex items-center gap-1.5">
+          ${shopperBtn}
+          ${vendorBtn}
+        </div>
+        <div class="flex items-center gap-2 pl-2 border-l border-slate-200">
+          <span class="hidden lg:inline text-xs font-semibold text-slate-700 max-w-[120px] truncate">${escapeHtml(state.session.name)}</span>
+          <button type="button" onclick="handleSignOut()" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">Sign Out</button>
+        </div>
+      `;
+
+      mobileArea.innerHTML = `
+        <div class="text-xs font-semibold text-slate-500 px-1">Signed in as ${escapeHtml(state.session.name)}</div>
+        <div class="grid grid-cols-2 gap-2">${shopperBtn}${vendorBtn}</div>
+        <button type="button" onclick="handleSignOut(); toggleMobileMenu()" class="w-full py-2 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50">Sign Out</button>
+      `;
+    }
+
+    // =========================================================================
+    // 7. TWO-LAYER RENDERING ENGINE (ZERO FOCUS LOSS DURING TYPING)
+    // =========================================================================
+    function renderFullView() {
+      const main = document.getElementById('app-main');
+      if (!main) return;
+
+      if (state.view === 'home') {
+        renderHomeShell(main);
+        updateHomeDynamicDataOnly();
+      } else if (state.view === 'user') {
+        renderUserShell(main);
+        if (state.userTab === 'search') updateMarketplaceResultsOnly();
+        else updateUserActivityOnly();
+      } else if (state.view === 'vendor') {
+        renderVendorShell(main);
+        updateVendorDynamicContentOnly();
+      } else if (state.view === 'admin') {
+        renderAdminShell(main);
+        updateAdminDynamicContentOnly();
+      }
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    // Non-destructive live sync called by Firestore snapshots or data mutations
+    function syncLiveDataToActiveView() {
+      if (state.view === 'home') {
+        updateHomeDynamicDataOnly();
+      } else if (state.view === 'user') {
+        if (state.userTab === 'search') updateMarketplaceResultsOnly();
+        else updateUserActivityOnly();
+      } else if (state.view === 'vendor') {
+        updateVendorDynamicContentOnly();
+      } else if (state.view === 'admin') {
+        updateAdminDynamicContentOnly();
+      }
+    }
+
+    // =========================================================================
+    // 8. HOME PAGE VIEW
+    // =========================================================================
+    function renderHomeShell(main) {
+      main.innerHTML = `
+        <!-- Hero Section -->
+        <section class="relative overflow-hidden bg-gradient-to-b from-indigo-50/80 via-white to-slate-50 pt-14 pb-20 border-b border-slate-200/70">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-100/80 text-indigo-700 text-xs font-bold mb-6">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Hyperlocal O2O Commerce Platform
+            </span>
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 max-w-4xl mx-auto leading-tight">
+              Discover Products in Your <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-violet-600">Neighborhood Market</span>
+            </h1>
+            <p class="mt-5 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto">
+              Search local shops by pin code and city, check real-time inventory, ask product queries directly, and book approved in-store visits with zero middlemen.
+            </p>
+
+            <!-- Hero Quick Search Bar (Never replaced on typing) -->
+            <form onsubmit="handleHeroSearch(event)" class="mt-9 max-w-4xl mx-auto bg-white p-2.5 rounded-2xl shadow-lg border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <input id="hero-keyword" type="text" value="${escapeHtml(state.marketFilter.keyword)}" placeholder="Product name (e.g. Fan, TV, Oil, Earbuds)" class="sm:col-span-5 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none" />
+              <input id="hero-pincode" type="text" value="${escapeHtml(state.marketFilter.pincode)}" placeholder="Pin Code (e.g. 482001)" class="sm:col-span-3 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none" />
+              <input id="hero-city" type="text" value="${escapeHtml(state.marketFilter.city)}" placeholder="City (e.g. Jabalpur)" class="sm:col-span-2 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none" />
+              <button type="submit" class="sm:col-span-2 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+                <i data-lucide="search" class="w-4 h-4"></i> Search
+              </button>
+            </form>
+
+            <!-- Live Platform Stats Strip -->
+            <div id="home-stats-strip" class="mt-12 grid grid-cols-3 gap-4 max-w-2xl mx-auto"></div>
+          </div>
+        </section>
+
+        <!-- Services / Features Section -->
+        <section id="features-section" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-2xl mx-auto mb-12">
+            <h2 class="text-3xl font-extrabold text-slate-900">Built for Local Shoppers &amp; Store Owners</h2>
+            <p class="text-slate-500 mt-2">One unified platform with dual-role flexibility and complete administrative oversight.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition">
+              <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4">
+                <i data-lucide="map-pin" class="w-6 h-6"></i>
+              </div>
+              <h3 class="text-lg font-bold text-slate-900">Pin-Code Product Discovery</h3>
+              <p class="text-sm text-slate-600 mt-2">Filter local products by name, 6-digit pin code, city, shop area, category, and price range to find exact matches nearby.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition">
+              <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
+                <i data-lucide="calendar-check" class="w-6 h-6"></i>
+              </div>
+              <h3 class="text-lg font-bold text-slate-900">Direct Queries &amp; Shop Visits</h3>
+              <p class="text-sm text-slate-600 mt-2">Message local vendors directly about stock or colors and schedule approved in-store visits before stepping out.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition">
+              <div class="w-11 h-11 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center mb-4">
+                <i data-lucide="repeat" class="w-6 h-6"></i>
+              </div>
+              <h3 class="text-lg font-bold text-slate-900">Dual-Role SaaS Accounts</h3>
+              <p class="text-sm text-slate-600 mt-2">Every member can shop locally and also register their own store from a single account with one-click role switching.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Contact Us Section -->
+        <section id="contact-section" class="py-16 bg-white border-t border-slate-200">
+          <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            <div class="lg:col-span-5">
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Contact Us</span>
+              <h2 class="text-3xl font-extrabold text-slate-900 mt-1">Have Questions? Reach Our Team</h2>
+              <p class="text-sm text-slate-600 mt-3 leading-relaxed">
+                Need help onboarding your neighborhood shop, listing bulk inventory, or partnering with LocalMart in your city? Send us a message directly.
+              </p>
+              <div class="mt-6 space-y-3 text-sm text-slate-600">
+                <div class="flex items-center gap-3"><i data-lucide="mail" class="w-4 h-4 text-indigo-600"></i> support@localmart-saas.in</div>
+                <div class="flex items-center gap-3"><i data-lucide="phone" class="w-4 h-4 text-indigo-600"></i> +91 1800-120-4500</div>
+                <div class="flex items-center gap-3"><i data-lucide="clock" class="w-4 h-4 text-indigo-600"></i> Mon – Sat, 9:00 AM – 8:00 PM IST</div>
+              </div>
+            </div>
+
+            <form onsubmit="handleContactSubmit(event)" class="lg:col-span-7 bg-slate-50 p-6 sm:p-8 rounded-2xl border border-slate-200 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Your Name</label>
+                  <input id="contact-name" type="text" required placeholder="Full name" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+                  <input id="contact-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Subject</label>
+                <input id="contact-subject" type="text" required placeholder="How can we help?" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Message</label>
+                <textarea id="contact-message" rows="3" required placeholder="Write your message..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+              </div>
+              <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">Send Message</button>
+            </form>
+          </div>
+        </section>
+      `;
+    }
+
+    function updateHomeDynamicDataOnly() {
+      const strip = document.getElementById('home-stats-strip');
+      if (!strip) return;
+      const uniquePins = [...new Set(state.shops.map((s) => s.pincode).filter(Boolean))].length;
+      strip.innerHTML = `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 text-center shadow-sm">
+          <div class="text-2xl sm:text-3xl font-extrabold text-indigo-600">${state.shops.length}</div>
+          <div class="text-xs font-medium text-slate-500 mt-0.5">Verified Shops</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 text-center shadow-sm">
+          <div class="text-2xl sm:text-3xl font-extrabold text-emerald-600">${state.products.length}</div>
+          <div class="text-xs font-medium text-slate-500 mt-0.5">Local Products</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 text-center shadow-sm">
+          <div class="text-2xl sm:text-3xl font-extrabold text-violet-600">${uniquePins}</div>
+          <div class="text-xs font-medium text-slate-500 mt-0.5">Active Pin Codes</div>
+        </div>
+      `;
+    }
+
+    window.handleHeroSearch = function (e) {
+      e.preventDefault();
+      state.marketFilter.keyword = document.getElementById('hero-keyword')?.value || '';
+      state.marketFilter.pincode = document.getElementById('hero-pincode')?.value || '';
+      state.marketFilter.city = document.getElementById('hero-city')?.value || '';
+      window.navigateTo('user', 'search');
+    };
+
+    window.handleContactSubmit = async function (e) {
+      e.preventDefault();
+      const entry = {
+        id: uid('cnt'),
+        name: document.getElementById('contact-name').value.trim(),
+        email: document.getElementById('contact-email').value.trim(),
+        subject: document.getElementById('contact-subject').value.trim(),
+        message: document.getElementById('contact-message').value.trim(),
+        createdAt: new Date().toISOString()
+      };
+      await dbSetDoc('contacts', entry.id, entry);
+      e.target.reset();
+      showToast('Thank you! Your message has been sent to our team.', 'success');
+    };
+
+    // =========================================================================
+    // 9. SHOPPER MARKETPLACE VIEW (CONTINUOUS TYPING ISOLATED ARCHITECTURE)
+    // =========================================================================
+    function renderUserShell(main) {
+      const f = state.marketFilter;
+      const catOptions = ['All', ...CATEGORIES]
+        .map((c) => `<option value="${escapeHtml(c)}" ${f.category === c ? 'selected' : ''}>${escapeHtml(c)}</option>`)
+        .join('');
+
+      main.innerHTML = `
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Local Marketplace</h1>
+              <p class="text-sm text-slate-500 mt-0.5">Search nearby verified vendors by product, pin code, city, shop name, or price.</p>
+            </div>
+            <div class="inline-flex bg-white p-1 rounded-xl border border-slate-200 shadow-sm self-start">
+              <button type="button" onclick="switchUserTab('search')" class="px-4 py-2 rounded-lg text-xs font-semibold transition ${state.userTab === 'search' ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-50'}">Browse Products</button>
+              <button type="button" onclick="switchUserTab('activity')" class="px-4 py-2 rounded-lg text-xs font-semibold transition ${state.userTab === 'activity' ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-50'}">My Queries &amp; Visits</button>
+            </div>
+          </div>
+
+          ${state.userTab === 'search' ? `
+            <!-- Static Filter Bar (Mounted ONCE; never replaced while typing) -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm mb-6">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div>
+                  <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Product Name</label>
+                  <input id="mf-keyword" type="text" value="${escapeHtml(f.keyword)}" oninput="onMarketFilterInput('keyword', this.value)" placeholder="e.g. Ceiling Fan, TV, Atta..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Pin Code</label>
+                  <input id="mf-pincode" type="text" value="${escapeHtml(f.pincode)}" oninput="onMarketFilterInput('pincode', this.value)" placeholder="e.g. 482001, 462001" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">City</label>
+                  <input id="mf-city" type="text" value="${escapeHtml(f.city)}" oninput="onMarketFilterInput('city', this.value)" placeholder="e.g. Jabalpur, Bhopal, Indore" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Shop Name / Area</label>
+                  <input id="mf-shopArea" type="text" value="${escapeHtml(f.shopArea)}" oninput="onMarketFilterInput('shopArea', this.value)" placeholder="e.g. Sharma, Civic Centre" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3 pt-3 border-t border-slate-100 items-end">
+                <div>
+                  <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Category</label>
+                  <select id="mf-category" onchange="onMarketFilterInput('category', this.value)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                    ${catOptions}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Min Price (₹)</label>
+                  <input id="mf-minPrice" type="number" min="0" value="${escapeHtml(f.minPrice)}" oninput="onMarketFilterInput('minPrice', this.value)" placeholder="0" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Max Price (₹)</label>
+                  <input id="mf-maxPrice" type="number" min="0" value="${escapeHtml(f.maxPrice)}" oninput="onMarketFilterInput('maxPrice', this.value)" placeholder="50000" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+                </div>
+                <button type="button" onclick="resetMarketFilters()" class="py-2.5 px-4 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-sm font-semibold transition">Clear Filters</button>
+              </div>
+            </div>
+
+            <!-- Isolated Dynamic Results Container -->
+            <div class="flex items-center justify-between mb-4">
+              <p id="marketplace-results-count" class="text-sm font-medium text-slate-600"></p>
+            </div>
+            <div id="marketplace-results-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+          ` : `
+            <!-- Isolated User Activity Container -->
+            <div id="user-activity-container"></div>
+          `}
+        </div>
+      `;
+    }
+
+    window.switchUserTab = function (tab) {
+      state.userTab = tab;
+      renderFullView();
+    };
+
+    window.onMarketFilterInput = function (field, value) {
+      state.marketFilter[field] = value;
+      updateMarketplaceResultsOnly();
+    };
+
+    window.resetMarketFilters = function () {
+      state.marketFilter = { keyword: '', pincode: '', city: '', shopArea: '', category: 'All', minPrice: '', maxPrice: '' };
+      const ids = ['keyword', 'pincode', 'city', 'shopArea', 'minPrice', 'maxPrice'];
+      ids.forEach((k) => {
+        const el = document.getElementById(`mf-${k}`);
+        if (el) el.value = '';
+      });
+      const catEl = document.getElementById('mf-category');
+      if (catEl) catEl.value = 'All';
+      updateMarketplaceResultsOnly();
+    };
+
+    function updateMarketplaceResultsOnly() {
+      const grid = document.getElementById('marketplace-results-grid');
+      const countEl = document.getElementById('marketplace-results-count');
+      if (!grid || !countEl) return;
+
+      const f = state.marketFilter;
+      const kw = f.keyword.trim().toLowerCase();
+      const pin = f.pincode.trim().toLowerCase();
+      const city = f.city.trim().toLowerCase();
+      const area = f.shopArea.trim().toLowerCase();
+      const minP = f.minPrice !== '' ? Number(f.minPrice) : null;
+      const maxP = f.maxPrice !== '' ? Number(f.maxPrice) : null;
+
+      const matches = state.products.filter((p) => {
+        const shop = state.shops.find((s) => s.id === p.shopId) || {};
+        const matchKw = !kw || p.name.toLowerCase().includes(kw) || (p.description || '').toLowerCase().includes(kw) || (p.category || '').toLowerCase().includes(kw);
+        const matchPin = !pin || String(p.pincode || shop.pincode || '').toLowerCase().includes(pin);
+        const matchCity = !city || String(p.city || shop.city || '').toLowerCase().includes(city);
+        const matchArea = !area || String(shop.name || p.shopName || '').toLowerCase().includes(area) || String(shop.address || '').toLowerCase().includes(area);
+        const matchCat = f.category === 'All' || p.category === f.category;
+        const matchMin = minP === null || Number(p.price) >= minP;
+        const matchMax = maxP === null || Number(p.price) <= maxP;
+        return matchKw && matchPin && matchCity && matchArea && matchCat && matchMin && matchMax;
+      });
+
+      countEl.textContent = `Showing ${matches.length} product${matches.length === 1 ? '' : 's'} from local shops`;
+
+      if (matches.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-12 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">${SVG.searchX}</div>
+            <h3 class="text-base font-bold text-slate-900">No matching local products found</h3>
+            <p class="text-sm text-slate-500 mt-1">Try broadening your pin code, city, or price filter.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = matches.map((p) => {
+        const shop = state.shops.find((s) => s.id === p.shopId) || {};
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-bold">${escapeHtml(p.category)}</span>
+                <span class="text-xs font-semibold ${Number(p.stock) > 0 ? 'text-emerald-600' : 'text-rose-600'}">${Number(p.stock) > 0 ? `${p.stock} in stock` : 'Out of stock'}</span>
+              </div>
+              <h3 class="text-base font-bold text-slate-900 leading-snug">${escapeHtml(p.name)}</h3>
+              <p class="text-xs text-slate-500 mt-1 line-clamp-2">${escapeHtml(p.description || 'Available for local pickup and in-store inspection.')}</p>
+              <div class="mt-3 text-xl font-extrabold text-slate-900">${formatCurrency(p.price)}</div>
+
+              <div class="mt-4 pt-3 border-t border-slate-100 space-y-1.5 text-xs text-slate-600">
+                <div class="flex items-center gap-1.5 font-semibold text-slate-800">${SVG.store} <span>${escapeHtml(shop.name || p.shopName)}</span></div>
+                <div class="flex items-center gap-1.5">${SVG.mapPin} <span>${escapeHtml(shop.address ? `${shop.address}, ` : '')}${escapeHtml(p.city || shop.city)} — <strong>${escapeHtml(p.pincode || shop.pincode)}</strong></span></div>
+                ${shop.phone ? `<div class="flex items-center gap-1.5 text-slate-500">${SVG.phone} <span>${escapeHtml(shop.phone)}</span></div>` : ''}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 mt-5 pt-3 border-t border-slate-100">
+              <button type="button" onclick="openQueryModal('${p.id}')" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                ${SVG.message} Ask Query
+              </button>
+              <button type="button" onclick="openVisitModal('${p.id}')" class="py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                ${SVG.calendar} Request Visit
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateUserActivityOnly() {
+      const container = document.getElementById('user-activity-container');
+      if (!container) return;
+
+      if (!state.session) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+            <h3 class="text-lg font-bold text-slate-900">Sign in to track your Queries &amp; Shop Visits</h3>
+            <p class="text-sm text-slate-500 mt-1 mb-5">See vendor replies and visit approval updates in real time.</p>
+            <button type="button" onclick="openAuthModal('signin')" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Sign In</button>
+          </div>
+        `;
+        return;
+      }
+
+      const myQueries = state.queries.filter((q) => q.userId === state.session.id);
+      const myVisits = state.visits.filter((v) => v.userId === state.session.id);
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h2 class="text-base font-bold text-slate-900 mb-4">My Product Queries (${myQueries.length})</h2>
+            ${myQueries.length === 0 ? `<p class="text-sm text-slate-500">You haven't asked any product queries yet.</p>` : `
+              <div class="space-y-3">
+                ${myQueries.map((q) => `
+                  <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-bold text-sm text-slate-900">${escapeHtml(q.productName)}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${q.status === 'Replied' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${escapeHtml(q.status)}</span>
+                    </div>
+                    <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(q.shopName)}</div>
+                    <p class="text-sm text-slate-700 mt-2"><strong>You:</strong> ${escapeHtml(q.message)}</p>
+                    ${q.reply ? `<p class="text-sm text-indigo-800 bg-indigo-50 p-2.5 rounded-lg mt-2"><strong>Vendor Reply:</strong> ${escapeHtml(q.reply)}</p>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h2 class="text-base font-bold text-slate-900 mb-4">My Shop Visit Requests (${myVisits.length})</h2>
+            ${myVisits.length === 0 ? `<p class="text-sm text-slate-500">You haven't requested any shop visits yet.</p>` : `
+              <div class="space-y-3">
+                ${myVisits.map((v) => {
+                  const badge = v.status === 'Approved' ? 'bg-emerald-100 text-emerald-700' : v.status === 'Rejected' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700';
+                  return `
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-sm text-slate-900">${escapeHtml(v.shopName)}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${badge}">${escapeHtml(v.status)}</span>
+                      </div>
+                      <div class="text-xs text-slate-600 mt-1">Product: <strong>${escapeHtml(v.productName)}</strong></div>
+                      <div class="text-xs text-slate-500 mt-0.5">Scheduled: ${escapeHtml(v.visitDate)} at ${escapeHtml(v.visitTime)}</div>
+                      ${v.vendorNote ? `<p class="text-xs text-emerald-800 bg-emerald-50 p-2 rounded-lg mt-2"><strong>Vendor Note:</strong> ${escapeHtml(v.vendorNote)}</p>` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // Query & Visit Modals
+    window.openQueryModal = function (productId) {
+      if (!state.session) {
+        showToast('Please sign in to send a query to the vendor.', 'info');
+        window.openAuthModal('signin');
+        return;
+      }
+      const p = state.products.find((x) => x.id === productId);
+      if (!p) return;
+
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-bold text-slate-900">Ask Vendor a Query</h2>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 mb-4 text-xs">
+            <div class="font-bold text-slate-900">${escapeHtml(p.name)}</div>
+            <div class="text-slate-500 mt-0.5">${escapeHtml(p.shopName)} • ${formatCurrency(p.price)}</div>
+          </div>
+          <form onsubmit="submitProductQuery(event, '${p.id}')" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Your Question</label>
+              <textarea id="qry-message" rows="3" required placeholder="Ask about availability, warranty, colors, or bulk discount..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm">Send Query</button>
+          </form>
+        </div>
+      `);
+    };
+
+    window.submitProductQuery = async function (e, productId) {
+      e.preventDefault();
+      const p = state.products.find((x) => x.id === productId);
+      if (!p || !state.session) return;
+      const entry = {
+        id: uid('qry'),
+        productId: p.id,
+        productName: p.name,
+        shopId: p.shopId,
+        shopName: p.shopName,
+        vendorId: p.vendorId,
+        userId: state.session.id,
+        userName: state.session.name,
+        userPhone: state.session.phone || 'N/A',
+        message: document.getElementById('qry-message').value.trim(),
+        reply: '',
+        status: 'Pending',
+        createdAt: new Date().toISOString()
+      };
+      await dbSetDoc('queries', entry.id, entry);
+      window.closeModal();
+      showToast('Query sent to vendor!', 'success');
+    };
+
+    window.openVisitModal = function (productId) {
+      if (!state.session) {
+        showToast('Please sign in to request an in-store visit.', 'info');
+        window.openAuthModal('signin');
+        return;
+      }
+      const p = state.products.find((x) => x.id === productId);
+      if (!p) return;
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-bold text-slate-900">Request In-Store Visit</h2>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-100 mb-4 text-xs">
+            <div class="font-bold text-indigo-950">${escapeHtml(p.shopName)}</div>
+            <div class="text-indigo-700 mt-0.5">Item: ${escapeHtml(p.name)} (${formatCurrency(p.price)})</div>
+          </div>
+          <form onsubmit="submitVisitRequest(event, '${p.id}')" class="space-y-4">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Preferred Date</label>
+                <input id="vis-date" type="date" required value="${tomorrow}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Preferred Time</label>
+                <input id="vis-time" type="text" required value="04:00 PM" placeholder="e.g. 04:00 PM" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Note for Shopkeeper (Optional)</label>
+              <textarea id="vis-note" rows="2" placeholder="Any specific requirement before you visit?" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm">Submit Visit Request</button>
+          </form>
+        </div>
+      `);
+    };
+
+    window.submitVisitRequest = async function (e, productId) {
+      e.preventDefault();
+      const p = state.products.find((x) => x.id === productId);
+      if (!p || !state.session) return;
+      const entry = {
+        id: uid('vis'),
+        productId: p.id,
+        productName: p.name,
+        shopId: p.shopId,
+        shopName: p.shopName,
+        vendorId: p.vendorId,
+        userId: state.session.id,
+        userName: state.session.name,
+        userPhone: state.session.phone || 'N/A',
+        visitDate: document.getElementById('vis-date').value,
+        visitTime: document.getElementById('vis-time').value.trim(),
+        note: document.getElementById('vis-note').value.trim(),
+        status: 'Pending',
+        vendorNote: '',
+        createdAt: new Date().toISOString()
+      };
+      await dbSetDoc('visits', entry.id, entry);
+      window.closeModal();
+      showToast('Visit request submitted! Track approval in My Queries & Visits.', 'success');
+    };
+
+    // =========================================================================
+    // 10. VENDOR PORTAL VIEW
+    // =========================================================================
+    function getVendorShop() {
+      if (!state.session) return null;
+      return state.shops.find((s) => s.vendorId === state.session.id) || null;
+    }
+
+    function renderVendorShell(main) {
+      const shop = getVendorShop();
+      const tabs = [
+        { id: 'shop', label: 'My Shop Profile' },
+        { id: 'products', label: 'Products Inventory' },
+        { id: 'queries', label: 'Customer Queries' },
+        { id: 'visits', label: 'Visit Approvals' }
+      ];
+
+      main.innerHTML = `
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Vendor Dashboard</h1>
+              <p class="text-sm text-slate-500 mt-0.5">${shop ? escapeHtml(shop.name) + ' • ' + escapeHtml(shop.city) + ' (' + escapeHtml(shop.pincode) + ')' : 'Register your shop to start listing local products'}</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 bg-white p-1 rounded-xl border border-slate-200 shadow-sm">
+              ${tabs.map((t) => `
+                <button type="button" onclick="switchVendorTab('${t.id}')" class="px-3.5 py-2 rounded-lg text-xs font-semibold transition ${state.vendorTab === t.id ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-50'}">${t.label}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${state.vendorTab === 'products' && shop ? `
+            <div class="flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center mb-5">
+              <input id="vendor-prod-search" type="text" value="${escapeHtml(state.vendorProductSearch)}" oninput="onVendorProductSearch(this.value)" placeholder="Search your listed products..." class="sm:w-80 px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              <button type="button" onclick="openProductModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition">+ Add New Product</button>
+            </div>
+            <div id="vendor-products-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          ` : `
+            <div id="vendor-dynamic-panel"></div>
+          `}
+        </div>
+      `;
+    }
+
+    window.switchVendorTab = function (tab) {
+      state.vendorTab = tab;
+      renderFullView();
+    };
+
+    window.onVendorProductSearch = function (val) {
+      state.vendorProductSearch = val;
+      updateVendorProductsOnly();
+    };
+
+    function updateVendorDynamicContentOnly() {
+      if (state.vendorTab === 'products') {
+        if (document.getElementById('vendor-products-grid')) {
+          updateVendorProductsOnly();
+          return;
+        }
+      }
+
+      const panel = document.getElementById('vendor-dynamic-panel');
+      if (!panel) return;
+      const shop = getVendorShop();
+
+      if (state.vendorTab === 'shop') {
+        const catOptions = CATEGORIES.map((c) => `<option value="${escapeHtml(c)}" ${(shop?.category || 'Electronics') === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
+        panel.innerHTML = `
+          <form onsubmit="saveVendorShop(event)" class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm max-w-3xl space-y-4">
+            <h2 class="text-lg font-bold text-slate-900">${shop ? 'Update Shop Profile' : 'Register Your Local Shop'}</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Shop Name</label>
+                <input id="shop-name" type="text" required value="${escapeHtml(shop?.name || '')}" placeholder="e.g. Sharma Electronics" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Primary Category</label>
+                <select id="shop-category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none">${catOptions}</select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Full Street Address / Landmark</label>
+              <input id="shop-address" type="text" required value="${escapeHtml(shop?.address || '')}" placeholder="Shop number, market name, landmark" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">City</label>
+                <input id="shop-city" type="text" required value="${escapeHtml(shop?.city || state.session?.city || '')}" placeholder="City" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Pin Code</label>
+                <input id="shop-pincode" type="text" required pattern="[0-9]{6}" value="${escapeHtml(shop?.pincode || state.session?.pincode || '')}" placeholder="6-digit pin code" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Contact Phone</label>
+                <input id="shop-phone" type="tel" required value="${escapeHtml(shop?.phone || state.session?.phone || '')}" placeholder="Phone number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Opening Hours</label>
+              <input id="shop-hours" type="text" value="${escapeHtml(shop?.hours || '10:00 AM - 9:00 PM')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">About Your Shop</label>
+              <textarea id="shop-desc" rows="2" placeholder="Describe what you sell..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">${escapeHtml(shop?.description || '')}</textarea>
+            </div>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">${shop ? 'Save Shop Changes' : 'Register Shop'}</button>
+          </form>
+        `;
+      } else if (state.vendorTab === 'products' && !shop) {
+        panel.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+            <h3 class="text-lg font-bold text-slate-900">Register your shop first</h3>
+            <p class="text-sm text-slate-500 mt-1 mb-4">Once your shop profile is saved, you can list unlimited location-tagged products.</p>
+            <button type="button" onclick="switchVendorTab('shop')" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Go to Shop Profile</button>
+          </div>
+        `;
+      } else if (state.vendorTab === 'queries') {
+        const myQueries = state.queries.filter((q) => q.vendorId === state.session.id);
+        panel.innerHTML = myQueries.length === 0
+          ? `<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">No customer queries received yet.</div>`
+          : `<div class="space-y-4">
+              ${myQueries.map((q) => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span class="font-bold text-slate-900">${escapeHtml(q.productName)}</span>
+                      <span class="text-xs text-slate-500 ml-2">from ${escapeHtml(q.userName)} (${escapeHtml(q.userPhone)})</span>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${q.status === 'Replied' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${escapeHtml(q.status)}</span>
+                  </div>
+                  <p class="text-sm text-slate-700 mt-2 bg-slate-50 p-3 rounded-xl">${escapeHtml(q.message)}</p>
+                  <form onsubmit="replyToQuery(event, '${q.id}')" class="mt-3 flex flex-col sm:flex-row gap-2">
+                    <input id="reply-input-${q.id}" type="text" required value="${escapeHtml(q.reply || '')}" placeholder="Write your reply to the customer..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Send Reply</button>
+                  </form>
+                </div>
+              `).join('')}
+            </div>`;
+      } else if (state.vendorTab === 'visits') {
+        const myVisits = state.visits.filter((v) => v.vendorId === state.session.id);
+        panel.innerHTML = myVisits.length === 0
+          ? `<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">No shop visit requests yet.</div>`
+          : `<div class="space-y-4">
+              ${myVisits.map((v) => {
+                const badge = v.status === 'Approved' ? 'bg-emerald-100 text-emerald-700' : v.status === 'Rejected' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700';
+                return `
+                  <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span class="font-bold text-slate-900">${escapeHtml(v.userName)}</span>
+                        <span class="text-xs text-slate-500 ml-2">${escapeHtml(v.userPhone)}</span>
+                      </div>
+                      <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${badge}">${escapeHtml(v.status)}</span>
+                    </div>
+                    <div class="text-xs text-slate-600 mt-1">Interested in: <strong>${escapeHtml(v.productName)}</strong> • Requested for <strong>${escapeHtml(v.visitDate)} at ${escapeHtml(v.visitTime)}</strong></div>
+                    ${v.note ? `<p class="text-xs text-slate-500 mt-1">Customer note: "${escapeHtml(v.note)}"</p>` : ''}
+                    <div class="mt-3 flex flex-wrap gap-2">
+                      <button type="button" onclick="updateVisitStatus('${v.id}', 'Approved')" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Approve Visit</button>
+                      <button type="button" onclick="updateVisitStatus('${v.id}', 'Rejected')" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Reject</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>`;
+      }
+    }
+
+    function updateVendorProductsOnly() {
+      const grid = document.getElementById('vendor-products-grid');
+      if (!grid || !state.session) return;
+      const kw = state.vendorProductSearch.trim().toLowerCase();
+      const list = state.products.filter((p) => p.vendorId === state.session.id && (!kw || p.name.toLowerCase().includes(kw) || p.category.toLowerCase().includes(kw)));
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">No products found. Click "+ Add New Product" to list items.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map((p) => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-bold">${escapeHtml(p.category)}</span>
+              <span class="text-xs font-semibold text-slate-500">Stock: ${p.stock}</span>
+            </div>
+            <h3 class="font-bold text-slate-900">${escapeHtml(p.name)}</h3>
+            <div class="text-lg font-extrabold text-indigo-700 mt-1">${formatCurrency(p.price)}</div>
+            <p class="text-xs text-slate-500 mt-1">${escapeHtml(p.description || '')}</p>
+          </div>
+          <div class="flex items-center justify-end gap-2 mt-4 pt-3 border-t border-slate-100">
+            <button type="button" onclick="openProductModal('${p.id}')" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100" title="Edit">${SVG.pencil}</button>
+            <button type="button" onclick="deleteVendorProduct('${p.id}')" class="p-2 rounded-lg text-rose-600 hover:bg-rose-50" title="Delete">${SVG.trash}</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.saveVendorShop = async function (e) {
+      e.preventDefault();
+      const existing = getVendorShop();
+      const shopData = {
+        id: existing ? existing.id : uid('shop'),
+        vendorId: state.session.id,
+        vendorName: state.session.name,
+        name: document.getElementById('shop-name').value.trim(),
+        category: document.getElementById('shop-category').value,
+        address: document.getElementById('shop-address').value.trim(),
+        city: document.getElementById('shop-city').value.trim(),
+        pincode: document.getElementById('shop-pincode').value.trim(),
+        phone: document.getElementById('shop-phone').value.trim(),
+        hours: document.getElementById('shop-hours').value.trim(),
+        description: document.getElementById('shop-desc').value.trim(),
+        createdAt: existing ? existing.createdAt : new Date().toISOString()
+      };
+      await dbSetDoc('shops', shopData.id, shopData);
+      showToast('Shop profile saved!', 'success');
+      renderFullView();
+    };
+
+    window.openProductModal = function (productId = null) {
+      const p = productId ? state.products.find((x) => x.id === productId) : null;
+      const catOptions = CATEGORIES.map((c) => `<option value="${escapeHtml(c)}" ${(p?.category || 'Electronics') === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
+
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-bold text-slate-900">${p ? 'Edit Product' : 'Add New Product'}</h2>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form onsubmit="saveVendorProduct(event, '${p ? p.id : ''}')" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Product Name</label>
+              <input id="prod-name" type="text" required value="${escapeHtml(p?.name || '')}" placeholder="e.g. Smart LED TV 43-inch" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+                <select id="prod-cat" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white outline-none">${catOptions}</select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Price (₹)</label>
+                <input id="prod-price" type="number" min="1" required value="${escapeHtml(p?.price || '')}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Stock Qty</label>
+                <input id="prod-stock" type="number" min="0" required value="${escapeHtml(p?.stock ?? 10)}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Description</label>
+              <textarea id="prod-desc" rows="2" placeholder="Key specs, brand, warranty..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none">${escapeHtml(p?.description || '')}</textarea>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm">${p ? 'Update Product' : 'Publish Product'}</button>
+          </form>
+        </div>
+      `);
+    };
+
+    window.saveVendorProduct = async function (e, existingId) {
+      e.preventDefault();
+      const shop = getVendorShop();
+      if (!shop) return;
+      const prodData = {
+        id: existingId || uid('prod'),
+        shopId: shop.id,
+        vendorId: state.session.id,
+        shopName: shop.name,
+        name: document.getElementById('prod-name').value.trim(),
+        category: document.getElementById('prod-cat').value,
+        price: Number(document.getElementById('prod-price').value),
+        stock: Number(document.getElementById('prod-stock').value),
+        city: shop.city,
+        pincode: shop.pincode,
+        description: document.getElementById('prod-desc').value.trim(),
+        createdAt: new Date().toISOString()
+      };
+      await dbSetDoc('products', prodData.id, prodData);
+      window.closeModal();
+      showToast(existingId ? 'Product updated!' : 'Product listed!', 'success');
+    };
+
+    window.deleteVendorProduct = async function (id) {
+      await dbDeleteDoc('products', id);
+      showToast('Product removed.', 'info');
+    };
+
+    window.replyToQuery = async function (e, queryId) {
+      e.preventDefault();
+      const replyText = document.getElementById(`reply-input-${queryId}`)?.value.trim();
+      if (!replyText) return;
+      await dbUpdateDoc('queries', queryId, { reply: replyText, status: 'Replied' });
+      showToast('Reply sent to customer!', 'success');
+    };
+
+    window.updateVisitStatus = async function (visitId, status) {
+      const note = status === 'Approved' ? 'Your visit is confirmed. We look forward to welcoming you!' : 'Sorry, this slot is unavailable. Please request another time.';
+      await dbUpdateDoc('visits', visitId, { status, vendorNote: note });
+      showToast(`Visit marked as ${status}.`, status === 'Approved' ? 'success' : 'info');
+    };
+
+    // =========================================================================
+    // 11. SUPERADMIN DASHBOARD VIEW
+    // =========================================================================
+    function renderAdminShell(main) {
+      const tabs = [
+        { id: 'analytics', label: 'Analytics' },
+        { id: 'users', label: 'Users & Vendors' },
+        { id: 'shops', label: 'Shops & Products' },
+        { id: 'tracking', label: 'Queries & Visits' },
+        { id: 'contacts', label: 'Contact Inbox' },
+        { id: 'settings', label: 'Settings' }
+      ];
+
+      main.innerHTML = `
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Platform Control Center</span>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Superadmin Dashboard</h1>
+            </div>
+            <div class="flex flex-wrap gap-1.5 bg-white p-1 rounded-xl border border-slate-200 shadow-sm">
+              ${tabs.map((t) => `
+                <button type="button" onclick="switchAdminTab('${t.id}')" class="px-3 py-2 rounded-lg text-xs font-semibold transition ${state.adminTab === t.id ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-50'}">${t.label}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${state.adminTab === 'users' ? `
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row gap-3 justify-between">
+                <input id="admin-user-search" type="text" value="${escapeHtml(state.adminUserSearch)}" oninput="onAdminUserFilter('search', this.value)" placeholder="Search by name, email, city, pin code..." class="sm:w-80 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+                <select id="admin-user-role" onchange="onAdminUserFilter('role', this.value)" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none">
+                  <option value="all" ${state.adminUserRoleFilter === 'all' ? 'selected' : ''}>All Roles</option>
+                  <option value="vendor" ${state.adminUserRoleFilter === 'vendor' ? 'selected' : ''}>Vendors</option>
+                  <option value="user" ${state.adminUserRoleFilter === 'user' ? 'selected' : ''}>Shoppers</option>
+                  <option value="both" ${state.adminUserRoleFilter === 'both' ? 'selected' : ''}>Dual-Role (Both)</option>
+                </select>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                  <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
+                    <tr>
+                      <th class="px-4 py-3">Name &amp; Email</th>
+                      <th class="px-4 py-3">Phone</th>
+                      <th class="px-4 py-3">Location</th>
+                      <th class="px-4 py-3">Role Type</th>
+                      <th class="px-4 py-3 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-users-tbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+          ` : state.adminTab === 'shops' ? `
+            <div class="space-y-6">
+              <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <h2 class="font-bold text-slate-900">Registered Shops &amp; Listed Products</h2>
+                  <input id="admin-shop-search" type="text" value="${escapeHtml(state.adminShopSearch)}" oninput="onAdminShopSearch(this.value)" placeholder="Filter shops or products by name, city, pin..." class="sm:w-80 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
+                      <tr>
+                        <th class="px-4 py-3">Shop Name</th>
+                        <th class="px-4 py-3">Owner</th>
+                        <th class="px-4 py-3">Category</th>
+                        <th class="px-4 py-3">City / Pin</th>
+                        <th class="px-4 py-3 text-right">Items</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-shops-tbody" class="divide-y divide-slate-100"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-slate-200">
+                  <h2 class="font-bold text-slate-900">All Listed Products</h2>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
+                      <tr>
+                        <th class="px-4 py-3">Product</th>
+                        <th class="px-4 py-3">Shop</th>
+                        <th class="px-4 py-3">Pin Code</th>
+                        <th class="px-4 py-3">Price</th>
+                        <th class="px-4 py-3 text-right">Stock</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-products-tbody" class="divide-y divide-slate-100"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          ` : `
+            <div id="admin-dynamic-panel"></div>
+          `}
+        </div>
+      `;
+    }
+
+    window.switchAdminTab = function (tab) {
+      state.adminTab = tab;
+      renderFullView();
+    };
+
+    window.onAdminUserFilter = function (field, val) {
+      if (field === 'search') state.adminUserSearch = val;
+      if (field === 'role') state.adminUserRoleFilter = val;
+      updateAdminUsersTableOnly();
+    };
+
+    window.onAdminShopSearch = function (val) {
+      state.adminShopSearch = val;
+      updateAdminShopsTablesOnly();
+    };
+
+    function updateAdminDynamicContentOnly() {
+      if (state.adminTab === 'users') {
+        updateAdminUsersTableOnly();
+        return;
+      }
+      if (state.adminTab === 'shops') {
+        updateAdminShopsTablesOnly();
+        return;
+      }
+
+      const panel = document.getElementById('admin-dynamic-panel');
+      if (!panel) return;
+
+      if (state.adminTab === 'analytics') {
+        const vendorCount = state.users.filter((u) => u.isVendor).length;
+        panel.innerHTML = `
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500">Total Users</div>
+              <div class="text-3xl font-extrabold text-slate-900 mt-1">${state.users.length}</div>
+              <div class="text-xs text-indigo-600 font-medium mt-1">${vendorCount} registered vendors</div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500">Active Shops</div>
+              <div class="text-3xl font-extrabold text-slate-900 mt-1">${state.shops.length}</div>
+              <div class="text-xs text-emerald-600 font-medium mt-1">${state.products.length} total products</div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500">Customer Queries</div>
+              <div class="text-3xl font-extrabold text-slate-900 mt-1">${state.queries.length}</div>
+              <div class="text-xs text-amber-600 font-medium mt-1">${state.queries.filter((q) => q.status === 'Pending').length} awaiting reply</div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="text-xs font-semibold text-slate-500">Shop Visit Requests</div>
+              <div class="text-3xl font-extrabold text-slate-900 mt-1">${state.visits.length}</div>
+              <div class="text-xs text-violet-600 font-medium mt-1">${state.visits.filter((v) => v.status === 'Approved').length} approved visits</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <h3 class="text-sm font-bold text-slate-900 mb-4">Shops &amp; Products by Pin Code</h3>
+              <div class="h-64"><canvas id="chart-pincode"></canvas></div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <h3 class="text-sm font-bold text-slate-900 mb-4">Visit Request Status Breakdown</h3>
+              <div class="h-64"><canvas id="chart-visits"></canvas></div>
+            </div>
+          </div>
+        `;
+        renderAdminCharts();
+      } else if (state.adminTab === 'tracking') {
+        panel.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <h2 class="font-bold text-slate-900 mb-4">All Product Queries (${state.queries.length})</h2>
+              <div class="space-y-3">
+                ${state.queries.map((q) => `
+                  <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                    <div class="flex justify-between font-bold text-slate-900">
+                      <span>${escapeHtml(q.productName)}</span>
+                      <span class="${q.status === 'Replied' ? 'text-emerald-600' : 'text-amber-600'}">${escapeHtml(q.status)}</span>
+                    </div>
+                    <div class="text-slate-500 mt-0.5">${escapeHtml(q.userName)} → ${escapeHtml(q.shopName)}</div>
+                    <div class="mt-1.5 text-slate-700">"${escapeHtml(q.message)}"</div>
+                  </div>
+                `).join('') || '<p class="text-sm text-slate-500">No queries recorded.</p>'}
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <h2 class="font-bold text-slate-900 mb-4">All Visit Requests (${state.visits.length})</h2>
+              <div class="space-y-3">
+                ${state.visits.map((v) => `
+                  <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                    <div class="flex justify-between font-bold text-slate-900">
+                      <span>${escapeHtml(v.shopName)}</span>
+                      <span class="${v.status === 'Approved' ? 'text-emerald-600' : v.status === 'Rejected' ? 'text-rose-600' : 'text-amber-600'}">${escapeHtml(v.status)}</span>
+                    </div>
+                    <div class="text-slate-600 mt-0.5">${escapeHtml(v.userName)} • ${escapeHtml(v.productName)}</div>
+                    <div class="text-slate-500 mt-0.5">${escapeHtml(v.visitDate)} at ${escapeHtml(v.visitTime)}</div>
+                  </div>
+                `).join('') || '<p class="text-sm text-slate-500">No visit requests recorded.</p>'}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.adminTab === 'contacts') {
+        panel.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h2 class="font-bold text-slate-900 mb-4">Contact Us Messages (${state.contacts.length})</h2>
+            <div class="space-y-3">
+              ${state.contacts.map((c) => `
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="flex flex-wrap justify-between gap-2">
+                    <div class="font-bold text-sm text-slate-900">${escapeHtml(c.subject)}</div>
+                    <div class="text-xs text-slate-400">${formatDate(c.createdAt)}</div>
+                  </div>
+                  <div class="text-xs text-indigo-600 font-medium mt-0.5">${escapeHtml(c.name)} (${escapeHtml(c.email)})</div>
+                  <p class="text-sm text-slate-700 mt-2">${escapeHtml(c.message)}</p>
+                </div>
+              `).join('') || '<p class="text-sm text-slate-500">Inbox is empty.</p>'}
+            </div>
+          </div>
+        `;
+      } else if (state.adminTab === 'settings') {
+        panel.innerHTML = `
+          <form onsubmit="updateSuperadminCredentials(event)" autocomplete="off" class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm max-w-xl space-y-4">
+            <h2 class="text-lg font-bold text-slate-900">Superadmin Credentials</h2>
+            <p class="text-xs text-slate-500">Update the Superadmin username (email) and password used to access this control panel.</p>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Admin Email / Username</label>
+              <input id="sa-email" type="email" required value="${escapeHtml(state.superadmin.email)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">New Password</label>
+              <input id="sa-pass" type="password" required minlength="4" placeholder="Enter new password" autocomplete="new-password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition">Update Credentials</button>
+          </form>
+        `;
+      }
+    }
+
+    function updateAdminUsersTableOnly() {
+      const tbody = document.getElementById('admin-users-tbody');
+      if (!tbody) return;
+      const kw = state.adminUserSearch.trim().toLowerCase();
+      const role = state.adminUserRoleFilter;
+
+      const filtered = state.users.filter((u) => {
+        const matchKw = !kw || u.name.toLowerCase().includes(kw) || u.email.toLowerCase().includes(kw) || (u.city || '').toLowerCase().includes(kw) || (u.pincode || '').includes(kw);
+        const matchRole =
+          role === 'all' ||
+          (role === 'vendor' && u.isVendor) ||
+          (role === 'user' && u.isUser) ||
+          (role === 'both' && u.isUser && u.isVendor);
+        return matchKw && matchRole;
+      });
+
+      tbody.innerHTML = filtered.map((u) => {
+        const roleLabel = u.isUser && u.isVendor ? 'User & Vendor' : u.isVendor ? 'Vendor' : 'Shopper';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3">
+              <div class="font-semibold text-slate-900">${escapeHtml(u.name)}</div>
+              <div class="text-xs text-slate-500">${escapeHtml(u.email)}</div>
+            </td>
+            <td class="px-4 py-3 text-xs text-slate-600">${escapeHtml(u.phone || '—')}</td>
+            <td class="px-4 py-3 text-xs text-slate-600">${escapeHtml(u.city || '—')} (${escapeHtml(u.pincode || '—')})</td>
+            <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">${roleLabel}</span></td>
+            <td class="px-4 py-3 text-right">
+              <button type="button" onclick="deleteUserByAdmin('${u.id}')" class="text-xs font-semibold text-rose-600 hover:underline">Remove</button>
+            </td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="5" class="px-4 py-8 text-center text-sm text-slate-500">No users match your filter.</td></tr>`;
+    }
+
+    function updateAdminShopsTablesOnly() {
+      const sBody = document.getElementById('admin-shops-tbody');
+      const pBody = document.getElementById('admin-products-tbody');
+      const kw = state.adminShopSearch.trim().toLowerCase();
+
+      if (sBody) {
+        const shops = state.shops.filter((s) => !kw || s.name.toLowerCase().includes(kw) || (s.city || '').toLowerCase().includes(kw) || (s.pincode || '').includes(kw));
+        sBody.innerHTML = shops.map((s) => {
+          const count = state.products.filter((p) => p.shopId === s.id).length;
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(s.name)}</td>
+              <td class="px-4 py-3 text-xs text-slate-600">${escapeHtml(s.vendorName)}</td>
+              <td class="px-4 py-3 text-xs text-slate-600">${escapeHtml(s.category)}</td>
+              <td class="px-4 py-3 text-xs text-slate-600">${escapeHtml(s.city)} — ${escapeHtml(s.pincode)}</td>
+              <td class="px-4 py-3 text-right font-bold text-indigo-700">${count}</td>
+            </tr>
+          `;
+        }).join('') || `<tr><td colspan="5" class="px-4 py-8 text-center text-sm text-slate-500">No shops found.</td></tr>`;
+      }
+
+      if (pBody) {
+        const prods = state.products.filter((p) => !kw || p.name.toLowerCase().includes(kw) || (p.shopName || '').toLowerCase().includes(kw) || (p.pincode || '').includes(kw));
+        pBody.innerHTML = prods.map((p) => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(p.name)}</td>
+            <td class="px-4 py-3 text-xs text-slate-600">${escapeHtml(p.shopName)}</td>
+            <td class="px-4 py-3 text-xs text-slate-600">${escapeHtml(p.pincode)}</td>
+            <td class="px-4 py-3 font-semibold text-slate-900">${formatCurrency(p.price)}</td>
+            <td class="px-4 py-3 text-right text-xs font-semibold text-slate-600">${p.stock}</td>
+          </tr>
+        `).join('') || `<tr><td colspan="5" class="px-4 py-8 text-center text-sm text-slate-500">No products found.</td></tr>`;
+      }
+    }
+
+    function renderAdminCharts() {
+      const pinCtx = document.getElementById('chart-pincode');
+      const visitCtx = document.getElementById('chart-visits');
+      if (!pinCtx || !visitCtx || typeof Chart === 'undefined') return;
+
+      if (pinChartInstance) pinChartInstance.destroy();
+      if (visitChartInstance) visitChartInstance.destroy();
+
+      const pins = [...new Set(state.shops.map((s) => s.pincode).filter(Boolean))];
+      const shopCounts = pins.map((pin) => state.shops.filter((s) => s.pincode === pin).length);
+      const prodCounts = pins.map((pin) => state.products.filter((p) => p.pincode === pin).length);
+
+      pinChartInstance = new Chart(pinCtx, {
+        type: 'bar',
+        data: {
+          labels: pins.length ? pins : ['No Data'],
+          datasets: [
+            { label: 'Shops', data: pins.length ? shopCounts : [0], backgroundColor: '#4f46e5', borderRadius: 6 },
+            { label: 'Products', data: pins.length ? prodCounts : [0], backgroundColor: '#10b981', borderRadius: 6 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+
+      const approved = state.visits.filter((v) => v.status === 'Approved').length;
+      const pending = state.visits.filter((v) => v.status === 'Pending').length;
+      const rejected = state.visits.filter((v) => v.status === 'Rejected').length;
+
+      visitChartInstance = new Chart(visitCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Approved', 'Pending', 'Rejected'],
+          datasets: [{
+            data: [approved, pending, rejected],
+            backgroundColor: ['#10b981', '#f59e0b', '#f43f5e'],
+            borderWidth: 0
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '65%' }
+      });
+    }
+
+    window.deleteUserByAdmin = async function (userId) {
+      await dbDeleteDoc('users', userId);
+      showToast('User removed from platform.', 'info');
+    };
+
+    window.updateSuperadminCredentials = async function (e) {
+      e.preventDefault();
+      const email = document.getElementById('sa-email').value.trim().toLowerCase();
+      const password = document.getElementById('sa-pass').value;
+      await dbUpdateDoc('app_config', 'superadmin', { email, password, updatedAt: new Date().toISOString() });
+      if (state.session && state.session.role === 'superadmin') {
+        state.session.email = email;
+      }
+      document.getElementById('sa-pass').value = '';
+      showToast('Superadmin credentials updated!', 'success');
+    };
+
+    // =========================================================================
+    // 12. BOOTSTRAP APPLICATION
+    // =========================================================================
+    initDatabase();
+  </script>
+</body>
+</html>
